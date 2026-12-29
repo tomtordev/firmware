@@ -167,8 +167,8 @@ void TouchFooter(uint16_t color) {
     tft.setTextSize(FM);
     for (int i = 0; i < 3; i++) {
         const int left = i == 0 ? max(spanL, (int)BORDER_OFFSET_FROM_SCREEN_EDGE) : spanL + i * third + gap;
-        const int right = i == 2 ? min(spanR, tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE)
-                                 : spanL + (i + 1) * third - gap;
+        const int right =
+            i == 2 ? min(spanR, tftWidth - BORDER_OFFSET_FROM_SCREEN_EDGE) : spanL + (i + 1) * third - gap;
         String label = i == 0 ? "PREV" : (i == 1 ? "SEL" : "NEXT");
         drawGradientButton(
             left,
@@ -197,7 +197,7 @@ static inline bool inRect(int px, int py, int x, int y, int w, int h) {
 #define CLOSE_BTN_H (STATUS_BAR_HEIGHT - (5 + BORDER_OFFSET_FROM_SCREEN_EDGE + FP * 2))
 #define CLOSE_BTN_W (2 * CLOSE_BTN_H)
 #define CLOSE_BTN_Y (BORDER_OFFSET_FROM_SCREEN_EDGE + FP)
-#define CLOSE_BTN_X                                                                                        \
+#define CLOSE_BTN_X                                                                                          \
     (tftWidth - max((int)(BORDER_OFFSET_FROM_SCREEN_EDGE + FP), cornerInset(CLOSE_BTN_Y)) - CLOSE_BTN_W)
 #else
 #define CLOSE_BTN_W (5 * LW * FM + 4)
@@ -1860,8 +1860,7 @@ void drawStatusBar(bool showBattery) {
         // (same geometry as drawBatteryStatus), tightening the gap down to 2 px for many icons.
         const int battH = STATUS_BAR_HEIGHT - (5 + BORDER_OFFSET_FROM_SCREEN_EDGE + FP * 2);
         const int battY = BORDER_OFFSET_FROM_SCREEN_EDGE + FP;
-        const int battX =
-            tftWidth - max(BORDER_OFFSET_FROM_SCREEN_EDGE + FP, cornerInset(battY)) - 2 * battH;
+        const int battX = tftWidth - max(BORDER_OFFSET_FROM_SCREEN_EDGE + FP, cornerInset(battY)) - 2 * battH;
         const int freeL = clockEndX + GAP;
         const int freeR = battX - (FP + 3) - (4 * LW * FP + 4) - GAP;
         const int freeW = freeR - freeL;

@@ -1,7 +1,7 @@
 #include "utils.h"
 #include "core/wifi/wifi_common.h" //to return MAC addr
-#include "scrollableTextArea.h"
 #include "display.h"
+#include "scrollableTextArea.h"
 #include <Preferences.h>
 #include <globals.h>
 

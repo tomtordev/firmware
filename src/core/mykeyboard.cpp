@@ -541,15 +541,19 @@ String generalKeyboard(
     const int buttons_number = password_button + (password_toggle ? 1 : 0);
 
     const int btns_layout[6 + HAS_1_BUTTON][3] = {
-        {kb_x0 + 1 * PAD + 0 * LW * FM, 3 * LW * FM, kb_x0 + 1 * PAD + 0 * LW * FM + LW * FM / 2}, // Ok
-        {kb_x0 + 2 * PAD + 3 * LW * FM, 3 * LW * FM, kb_x0 + 2 * PAD + 3 * LW * FM + LW * FM / 2}, // ab/A@
-        {kb_x0 + 3 * PAD + 6 * LW * FM, 3 * LW * FM, kb_x0 + 3 * PAD + 6 * LW * FM + LW * FM / 2}, // <-
-        {kb_x0 + 4 * PAD + 9 * LW * FM, 3 * LW * FM, kb_x0 + 4 * PAD + 9.5 * LW * FM + LW * FM / 2}, // _ {Space}
-        {kb_x0 + 5 * PAD + 12 * LW * FM, 3 * LW * FM, kb_x0 + 5 * PAD + 12 * LW * FM + LW * FM / 2}, // Ex
+        {kb_x0 + 1 * PAD + 0 * LW * FM,  3 * LW * FM,           kb_x0 + 1 * PAD + 0 * LW * FM + LW * FM / 2 }, // Ok
+        {kb_x0 + 2 * PAD + 3 * LW * FM,  3 * LW * FM,           kb_x0 + 2 * PAD + 3 * LW * FM + LW * FM / 2 }, // ab/A@
+        {kb_x0 + 3 * PAD + 6 * LW * FM,  3 * LW * FM,           kb_x0 + 3 * PAD + 6 * LW * FM + LW * FM / 2 }, // <-
+        {kb_x0 + 4 * PAD + 9 * LW * FM,
+         3 * LW * FM,
+         kb_x0 + 4 * PAD + 9.5 * LW * FM + LW * FM / 2                                                      }, // _ {Space}
+        {kb_x0 + 5 * PAD + 12 * LW * FM, 3 * LW * FM,           kb_x0 + 5 * PAD + 12 * LW * FM + LW * FM / 2}, // Ex
 #if HAS_1_BUTTON
-        {kb_x0 + 6 * PAD + 15 * LW * FM, 4 * LW * FM, kb_x0 + 6 * PAD + 15 * LW * FM + LW * FM / 2}, // R/D or L/U
+        {kb_x0 + 6 * PAD + 15 * LW * FM,
+         4 * LW * FM,
+         kb_x0 + 6 * PAD + 15 * LW * FM + LW * FM / 2                                                       }, // R/D or L/U
 #endif
-        {password_button_x,      password_button_width, 0                                    }, // Show/Hide, when enabled
+        {password_button_x,              password_button_width, 0                                           }, // Show/Hide, when enabled
     };
 
     // Config > Display & UI > Keyboard = Wide Keys: each logical row is drawn as two screen rows (left
@@ -753,7 +757,11 @@ String generalKeyboard(
                     uint16_t fg = getComplementaryColor2(bruceConfig.bgColor);
                     if (highlighted)
                         tft.fillRect(
-                            btns_layout[password_button][0], kb_top + 2, btns_layout[password_button][1], KBLH, fg
+                            btns_layout[password_button][0],
+                            kb_top + 2,
+                            btns_layout[password_button][1],
+                            KBLH,
+                            fg
                         );
                     tft.setTextColor(
                         highlighted ? bruceConfig.bgColor : fg, highlighted ? fg : bruceConfig.bgColor
@@ -828,9 +836,7 @@ String generalKeyboard(
 
             // Draw the actual keyboard
             if (capsChanged) {
-                tft.fillRect(
-                    0, keyboard_start_y, tftWidth, kb_rows * key_height, bruceConfig.bgColor
-                );
+                tft.fillRect(0, keyboard_start_y, tftWidth, kb_rows * key_height, bruceConfig.bgColor);
             }
             for (int i = 0; i < KeyboardHeight; i++) {
                 for (int j = 0; j < KeyboardWidth; j++) {

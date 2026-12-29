@@ -102,7 +102,9 @@ public:
             int upY = (upTop + upBottom) / 2;
             int downY = (downTop + downBottom) / 2;
             int cx = iconCenterX;
-            tft.fillRect(cx - 2 * arrowSize, upY - arrowSize, 4 * arrowSize, 2 * arrowSize, bruceConfig.bgColor);
+            tft.fillRect(
+                cx - 2 * arrowSize, upY - arrowSize, 4 * arrowSize, 2 * arrowSize, bruceConfig.bgColor
+            );
             tft.fillRect(
                 cx - 2 * arrowSize, downY - arrowSize, 4 * arrowSize, 2 * arrowSize, bruceConfig.bgColor
             );

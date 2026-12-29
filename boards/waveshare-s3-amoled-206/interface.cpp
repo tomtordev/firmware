@@ -23,15 +23,15 @@
 XPowersAXP2101 PPM;
 static bool pmuOK = false;
 
-#define BOOT_BTN 0    // active LOW, external pull-up, boot strap pin
-#define PWR_BTN 10    // SYS_OUT: AXP2101 PWRON -> inverter -> GPIO10, HIGH while PWR is held
+#define BOOT_BTN 0 // active LOW, external pull-up, boot strap pin
+#define PWR_BTN 10 // SYS_OUT: AXP2101 PWRON -> inverter -> GPIO10, HIGH while PWR is held
 #define SYS_SDA 15
 #define SYS_SCL 14
 #define PIN_SD_CLK 2
 #define PIN_SD_CMD 1
 #define PIN_SD_D0 3
-#define PIN_SD_CS 17  // card CS/D3 line; unused in SDMMC 1-bit mode, kept HIGH
-#define PA_CTRL 46    // NS4150B speaker amplifier enable (audio not supported yet)
+#define PIN_SD_CS 17 // card CS/D3 line; unused in SDMMC 1-bit mode, kept HIGH
+#define PA_CTRL 46   // NS4150B speaker amplifier enable (audio not supported yet)
 
 static DeviceButtons buttonsCfg() { return DeviceButtons{BOOT_BTN}; }
 
@@ -92,10 +92,22 @@ static void touchInit() {
 static void touchMap(int16_t rx, int16_t ry, uint16_t &x, uint16_t &y) {
     int16_t mx = rx, my = ry;
     switch (bruceConfigPins.rotation & 3) {
-        case 3: mx = rx; my = ry; break;                                  // portrait (default)
-        case 1: mx = TP_RAW_W - 1 - rx; my = TP_RAW_H - 1 - ry; break;    // portrait, flipped
-        case 0: mx = ry; my = TP_RAW_W - 1 - rx; break;                   // landscape
-        case 2: mx = TP_RAW_H - 1 - ry; my = rx; break;                   // landscape, flipped
+        case 3:
+            mx = rx;
+            my = ry;
+            break; // portrait (default)
+        case 1:
+            mx = TP_RAW_W - 1 - rx;
+            my = TP_RAW_H - 1 - ry;
+            break; // portrait, flipped
+        case 0:
+            mx = ry;
+            my = TP_RAW_W - 1 - rx;
+            break; // landscape
+        case 2:
+            mx = TP_RAW_H - 1 - ry;
+            my = rx;
+            break; // landscape, flipped
     }
     if (mx < 0) mx = 0;
     if (my < 0) my = 0;
@@ -136,7 +148,9 @@ static bool touchRead(BruceTouchPoint &out) {
     touchMap(rx, ry, out.x, out.y);
     out.pressed = true;
 #if defined(WS206_DEBUG_TOUCH)
-    Serial.printf("[ws206] touch raw=(%d,%d) -> (%u,%u) rot=%d\n", rx, ry, out.x, out.y, bruceConfigPins.rotation);
+    Serial.printf(
+        "[ws206] touch raw=(%d,%d) -> (%u,%u) rot=%d\n", rx, ry, out.x, out.y, bruceConfigPins.rotation
+    );
 #endif
     return true;
 }
@@ -171,12 +185,20 @@ void _setup_gpio() {
     bruceConfigPins.outer_bus = {GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC};
     bruceConfigPins.SDCARD_bus = {GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC};
     // No CC1101, NRF24, PN532/RC522, ST25R, W5500 or LoRa hardware
-    bruceConfigPins.CC1101_bus = {GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC};
+    bruceConfigPins.CC1101_bus = {
+        GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC
+    };
     bruceConfigPins.NRF24_bus = {GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC};
-    bruceConfigPins.PN532_bus = {GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC};
-    bruceConfigPins.ST25R_bus = {GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC};
+    bruceConfigPins.PN532_bus = {
+        GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC
+    };
+    bruceConfigPins.ST25R_bus = {
+        GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC
+    };
 #if !defined(LITE_VERSION)
-    bruceConfigPins.W5500_bus = {GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC};
+    bruceConfigPins.W5500_bus = {
+        GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC
+    };
     bruceConfigPins.LoRa_bus = {GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC, GPIO_NUM_NC};
 #endif
 
@@ -270,7 +292,7 @@ void _setBrightness(uint8_t brightval) {
 ** PWR is read from the PMU's press/release edge IRQs: on the tested unit
 ** GPIO10 (SYS_OUT) never changes.
 **********************************************************************/
-static constexpr unsigned long kHoldMs = 550;      // click/hold boundary (same as Bruce's 1-button select)
+static constexpr unsigned long kHoldMs = 550;        // click/hold boundary (same as Bruce's 1-button select)
 static constexpr unsigned long kPwrOffWarnMs = 4000; // PMU powers off at ~6 s
 
 enum class Frame : uint8_t { None, Orange, Green, Red };
@@ -332,7 +354,9 @@ void InputHandler(void) {
         PPM.clearIrqStatus();
 #if defined(WS206_DEBUG_INPUT)
         if (pressed || released)
-            Serial.printf("[ws206] PWR %s%s at %lu ms\n", pressed ? "down " : "", released ? "up" : "", millis());
+            Serial.printf(
+                "[ws206] PWR %s%s at %lu ms\n", pressed ? "down " : "", released ? "up" : "", millis()
+            );
 #endif
         if (pressed && !pwr.down) onPress(pwr);
         if (released && pwr.down) {

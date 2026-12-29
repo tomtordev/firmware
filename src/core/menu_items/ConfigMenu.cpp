@@ -64,21 +64,21 @@ void ConfigMenu::optionsMenu() {
 void ConfigMenu::displayUIMenu() {
     while (true) {
         std::vector<Option> localOptions = {
-            {"Brightness",  [this]() { setBrightnessMenu(); }               },
-            {"Dim Time",    [this]() { setDimmerTimeMenu(); }               },
-            {"Orientation", [this]() { lambdaHelper(gsetRotation, true)(); }},
-            {"Menu Layout", [this]() { setMainMenuStyleMenu(); }            },
-            {"Menu Arrows", [this]() { setMenuArrowsMenu(); }               },
-            {"Keyboard",    [this]() { setKeyboardLayoutMenu(); }           },
+            {"Brightness",      [this]() { setBrightnessMenu(); }               },
+            {"Dim Time",        [this]() { setDimmerTimeMenu(); }               },
+            {"Orientation",     [this]() { lambdaHelper(gsetRotation, true)(); }},
+            {"Menu Layout",     [this]() { setMainMenuStyleMenu(); }            },
+            {"Menu Arrows",     [this]() { setMenuArrowsMenu(); }               },
+            {"Keyboard",        [this]() { setKeyboardLayoutMenu(); }           },
 #if defined(HAS_TOUCH)
-            {"Touch Footer", [this]() { setTouchFooterMenu(); }             },
+            {"Touch Footer",    [this]() { setTouchFooterMenu(); }              },
 #endif
-            {"UI Color",    [this]() { setUIColor(); }                      },
-            {"UI Theme",    [this]() { setTheme(); }                        },
+            {"UI Color",        [this]() { setUIColor(); }                      },
+            {"UI Theme",        [this]() { setTheme(); }                        },
 #if defined(HAS_RESISTIVE_TOUCH)
-            {"Calibrate Touch", []() { calibrateTouch(); }                  },
+            {"Calibrate Touch", []() { calibrateTouch(); }                      },
 #endif
-            {"Back",        []() {}                                         },
+            {"Back",            []() {}                                         },
         };
 
         int selected = loopOptions(localOptions, MENU_TYPE_SUBMENU, "Display & UI");
