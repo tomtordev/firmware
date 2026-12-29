@@ -68,6 +68,11 @@ void ConfigMenu::displayUIMenu() {
             {"Dim Time",    [this]() { setDimmerTimeMenu(); }               },
             {"Orientation", [this]() { lambdaHelper(gsetRotation, true)(); }},
             {"Menu Layout", [this]() { setMainMenuStyleMenu(); }            },
+            {"Menu Arrows", [this]() { setMenuArrowsMenu(); }               },
+            {"Keyboard",    [this]() { setKeyboardLayoutMenu(); }           },
+#if defined(HAS_TOUCH)
+            {"Touch Footer", [this]() { setTouchFooterMenu(); }             },
+#endif
             {"UI Color",    [this]() { setUIColor(); }                      },
             {"UI Theme",    [this]() { setTheme(); }                        },
 #if defined(HAS_RESISTIVE_TOUCH)

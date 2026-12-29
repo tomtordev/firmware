@@ -517,15 +517,21 @@ String generalKeyboard(
 
     const int PAD = FP + 1;
     const int KBLH = (BORDER_OFFSET_FROM_SCREEN_EDGE + 1) + LH * FM;
+    // Rounded display corners (DISPLAY_CORNER_RADIUS): the top button row is centered and moved down
+    // until it clears the corners, and the keys keep the same margins at the sides and bottom.
+    // Both are 0 on square displays, so nothing moves there.
+    const int kb_row_w = 6 * PAD + 15 * LW * FM + HAS_1_BUTTON * (PAD + 4 * LW * FM);
+    const int kb_x0 = DISPLAY_CORNER_RADIUS > 0 ? max(0, (tftWidth - kb_row_w) / 2) : 0;
+    const int kb_top = DISPLAY_CORNER_RADIUS > 0 ? cornerInset(kb_x0) : 0;
     const int counter_height = LH * FP;
-    const int top_button_text_y = (FP + 1) + (KBLH - LH * FM) / 2;
-    const int counter_y = KBLH + 4;
-    const int textbox_y = KBLH + counter_height + 5;
+    const int top_button_text_y = kb_top + (FP + 1) + (KBLH - LH * FM) / 2;
+    const int counter_y = kb_top + KBLH + 4;
+    const int textbox_y = kb_top + KBLH + counter_height + 5;
     const int textbox_text_y = textbox_y + 2;
     const int keyboard_start_y = textbox_y + KBLH + 2;
 
-    const int password_button_x = 6 * PAD + 15 * LW * FM + HAS_1_BUTTON * (PAD + 4 * LW * FM);
-    const int password_button_width = tftWidth - password_button_x - PAD;
+    const int password_button_x = kb_x0 + kb_row_w;
+    const int password_button_width = tftWidth - password_button_x - PAD - kb_x0;
 #if defined(HAS_TOUCH)
     // Keep existing controls in place and only add Show/Hide when its label fits.
     const bool password_toggle = mask_input && password_button_width >= 4 * LW * FP + 2 * PAD;
@@ -535,19 +541,32 @@ String generalKeyboard(
     const int buttons_number = password_button + (password_toggle ? 1 : 0);
 
     const int btns_layout[6 + HAS_1_BUTTON][3] = {
-        {1 * PAD + 0 * LW * FM,  3 * LW * FM,           1 * PAD + 0 * LW * FM + LW * FM / 2  }, // Ok
-        {2 * PAD + 3 * LW * FM,  3 * LW * FM,           2 * PAD + 3 * LW * FM + LW * FM / 2  }, // ab/A@
-        {3 * PAD + 6 * LW * FM,  3 * LW * FM,           3 * PAD + 6 * LW * FM + LW * FM / 2  }, // <-
-        {4 * PAD + 9 * LW * FM,  3 * LW * FM,           4 * PAD + 9.5 * LW * FM + LW * FM / 2}, // _ {Space}
-        {5 * PAD + 12 * LW * FM, 3 * LW * FM,           5 * PAD + 12 * LW * FM + LW * FM / 2 }, // Ex
+        {kb_x0 + 1 * PAD + 0 * LW * FM, 3 * LW * FM, kb_x0 + 1 * PAD + 0 * LW * FM + LW * FM / 2}, // Ok
+        {kb_x0 + 2 * PAD + 3 * LW * FM, 3 * LW * FM, kb_x0 + 2 * PAD + 3 * LW * FM + LW * FM / 2}, // ab/A@
+        {kb_x0 + 3 * PAD + 6 * LW * FM, 3 * LW * FM, kb_x0 + 3 * PAD + 6 * LW * FM + LW * FM / 2}, // <-
+        {kb_x0 + 4 * PAD + 9 * LW * FM, 3 * LW * FM, kb_x0 + 4 * PAD + 9.5 * LW * FM + LW * FM / 2}, // _ {Space}
+        {kb_x0 + 5 * PAD + 12 * LW * FM, 3 * LW * FM, kb_x0 + 5 * PAD + 12 * LW * FM + LW * FM / 2}, // Ex
 #if HAS_1_BUTTON
-        {6 * PAD + 15 * LW * FM, 4 * LW * FM,           6 * PAD + 15 * LW * FM + LW * FM / 2 }, // R/D or L/U
+        {kb_x0 + 6 * PAD + 15 * LW * FM, 4 * LW * FM, kb_x0 + 6 * PAD + 15 * LW * FM + LW * FM / 2}, // R/D or L/U
 #endif
         {password_button_x,      password_button_width, 0                                    }, // Show/Hide, when enabled
     };
 
-    const int key_width = tftWidth / KeyboardWidth;
-    const int key_height = (tftHeight - keyboard_start_y) / KeyboardHeight;
+    // Config > Display & UI > Keyboard = Wide Keys: each logical row is drawn as two screen rows (left
+    // half above right half), so keys are twice as wide. Only the drawing and the touch boxes change:
+    // the layout arrays and button navigation keep their logical KeyboardHeight x KeyboardWidth grid.
+    const bool kb_wide = bruceConfig.keyboardWide && KeyboardWidth > 6;
+    const int kb_cols = kb_wide ? (KeyboardWidth + 1) / 2 : KeyboardWidth;
+    const int kb_rows = kb_wide ? KeyboardHeight * 2 : KeyboardHeight;
+    const int kb_bottom = min((int)tftHeight, (int)tft.height() - kb_top);
+    const int key_width = (tftWidth - 2 * kb_x0) / kb_cols;
+    const int key_height = (kb_bottom - keyboard_start_y) / kb_rows;
+    auto keyPos = [&](int row, int col, int &kx, int &ky) {
+        const int dc = kb_wide ? col % kb_cols : col;
+        const int dr = kb_wide ? row * 2 + col / kb_cols : row;
+        kx = kb_x0 + dc * key_width;
+        ky = dr * key_height + keyboard_start_y;
+    };
     const int text_offset_x = key_width / 2 - LW * FM / 2;
     const int text_offset_y = key_height / 2 - LH * FM / 2;
 
@@ -565,8 +584,7 @@ String generalKeyboard(
             box_list[k].key = keys[j][i][0];
             box_list[k].key_sh = keys[j][i][1];
             box_list[k].color = ~bruceConfig.bgColor;
-            box_list[k].x = i * key_width;
-            box_list[k].y = j * key_height + keyboard_start_y;
+            keyPos(j, i, box_list[k].x, box_list[k].y);
             box_list[k].w = key_width;
             box_list[k].h = key_height;
             k++;
@@ -579,7 +597,7 @@ String generalKeyboard(
         box_list[k].key_sh = ' ';
         box_list[k].color = ~bruceConfig.bgColor;
         box_list[k].x = btns_layout[i][0];
-        box_list[k].y = 0;
+        box_list[k].y = kb_top;
         box_list[k].w = btns_layout[i][1];
         box_list[k].h = KBLH + 2;
         k++;
@@ -611,12 +629,12 @@ String generalKeyboard(
             if (y < 0 || old_y < 0 || caps != last_caps || direction != last_dir) {
                 last_caps = caps;
                 last_dir = direction;
-                tft.fillRect(0, 1, tftWidth, KBLH + 2, bruceConfig.bgColor);
+                tft.fillRect(0, kb_top + 1, tftWidth, KBLH + 2, bruceConfig.bgColor);
                 // Draw the buttons_strings borders
                 for (int i = 0; i < buttons_number; ++i) {
                     tft.drawRect(
                         btns_layout[i][0],
-                        2,
+                        kb_top + 2,
                         btns_layout[i][1],
                         KBLH,
                         getComplementaryColor2(bruceConfig.bgColor)
@@ -631,7 +649,7 @@ String generalKeyboard(
                     tft.setTextColor(bruceConfig.bgColor, getComplementaryColor2(bruceConfig.bgColor));
                     tft.fillRect(
                         btns_layout[0][0],
-                        2,
+                        kb_top + 2,
                         btns_layout[0][1],
                         KBLH,
                         getComplementaryColor2(bruceConfig.bgColor)
@@ -643,7 +661,7 @@ String generalKeyboard(
                     tft.setTextColor(bruceConfig.bgColor, getComplementaryColor2(bruceConfig.bgColor));
                     tft.fillRect(
                         btns_layout[1][0],
-                        2,
+                        kb_top + 2,
                         btns_layout[1][1],
                         KBLH,
                         getComplementaryColor2(bruceConfig.bgColor)
@@ -653,14 +671,14 @@ String generalKeyboard(
                     // 1-bit panel: grey turns into specks; mark the active state with an inner frame
                     tft.drawRect(
                         btns_layout[1][0] + 2,
-                        4,
+                        kb_top + 4,
                         btns_layout[1][1] - 4,
                         KBLH - 4,
                         getComplementaryColor2(bruceConfig.bgColor)
                     );
                     tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor), bruceConfig.bgColor);
 #else
-                    tft.fillRect(btns_layout[1][0], 2, btns_layout[1][1], KBLH, TFT_DARKGREY);
+                    tft.fillRect(btns_layout[1][0], kb_top + 2, btns_layout[1][1], KBLH, TFT_DARKGREY);
                     tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor), TFT_DARKGREY);
 #endif
                 } else tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor), bruceConfig.bgColor);
@@ -670,7 +688,7 @@ String generalKeyboard(
                     tft.setTextColor(bruceConfig.bgColor, getComplementaryColor2(bruceConfig.bgColor));
                     tft.fillRect(
                         btns_layout[2][0],
-                        2,
+                        kb_top + 2,
                         btns_layout[2][1],
                         KBLH,
                         getComplementaryColor2(bruceConfig.bgColor)
@@ -682,7 +700,7 @@ String generalKeyboard(
                     tft.setTextColor(bruceConfig.bgColor, getComplementaryColor2(bruceConfig.bgColor));
                     tft.fillRect(
                         btns_layout[3][0],
-                        2,
+                        kb_top + 2,
                         btns_layout[3][1],
                         KBLH,
                         getComplementaryColor2(bruceConfig.bgColor)
@@ -694,7 +712,7 @@ String generalKeyboard(
                     tft.setTextColor(bruceConfig.bgColor, getComplementaryColor2(bruceConfig.bgColor));
                     tft.fillRect(
                         btns_layout[4][0],
-                        2,
+                        kb_top + 2,
                         btns_layout[4][1],
                         KBLH,
                         getComplementaryColor2(bruceConfig.bgColor)
@@ -707,7 +725,7 @@ String generalKeyboard(
                     tft.setTextColor(bruceConfig.bgColor, getComplementaryColor2(bruceConfig.bgColor));
                     tft.fillRect(
                         btns_layout[5][0],
-                        2,
+                        kb_top + 2,
                         btns_layout[5][1],
                         KBLH,
                         getComplementaryColor2(bruceConfig.bgColor)
@@ -717,14 +735,14 @@ String generalKeyboard(
                     // 1-bit panel: grey turns into specks; mark the active state with an inner frame
                     tft.drawRect(
                         btns_layout[5][0] + 2,
-                        4,
+                        kb_top + 4,
                         btns_layout[5][1] - 4,
                         KBLH - 4,
                         getComplementaryColor2(bruceConfig.bgColor)
                     );
                     tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor), bruceConfig.bgColor);
 #else
-                    tft.fillRect(btns_layout[5][0], 2, btns_layout[5][1], KBLH, TFT_DARKGREY);
+                    tft.fillRect(btns_layout[5][0], kb_top + 2, btns_layout[5][1], KBLH, TFT_DARKGREY);
                     tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor), TFT_DARKGREY);
 #endif
                 } else tft.setTextColor(getComplementaryColor2(bruceConfig.bgColor), bruceConfig.bgColor);
@@ -735,7 +753,7 @@ String generalKeyboard(
                     uint16_t fg = getComplementaryColor2(bruceConfig.bgColor);
                     if (highlighted)
                         tft.fillRect(
-                            btns_layout[password_button][0], 2, btns_layout[password_button][1], KBLH, fg
+                            btns_layout[password_button][0], kb_top + 2, btns_layout[password_button][1], KBLH, fg
                         );
                     tft.setTextColor(
                         highlighted ? bruceConfig.bgColor : fg, highlighted ? fg : bruceConfig.bgColor
@@ -744,7 +762,7 @@ String generalKeyboard(
                     tft.drawCentreString(
                         show_password ? "Hide" : "Show",
                         btns_layout[password_button][0] + btns_layout[password_button][1] / 2,
-                        2 + (KBLH - LH * FP) / 2,
+                        kb_top + 2 + (KBLH - LH * FP) / 2,
                         1
                     );
                     tft.setTextSize(FM);
@@ -811,14 +829,14 @@ String generalKeyboard(
             // Draw the actual keyboard
             if (capsChanged) {
                 tft.fillRect(
-                    0, keyboard_start_y, tftWidth, KeyboardHeight * key_height, bruceConfig.bgColor
+                    0, keyboard_start_y, tftWidth, kb_rows * key_height, bruceConfig.bgColor
                 );
             }
             for (int i = 0; i < KeyboardHeight; i++) {
                 for (int j = 0; j < KeyboardWidth; j++) {
                     // key coordinates
-                    int key_x = j * key_width;
-                    int key_y = i * key_height + keyboard_start_y;
+                    int key_x, key_y;
+                    keyPos(i, j, key_x, key_y);
 
                     // Use the previous coordinates to redraw only the previous letter
                     if (old_x == j && old_y == i) {
